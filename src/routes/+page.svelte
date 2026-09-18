@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Welcome / Hero page view
+  import { resolve } from '$app/paths';
 </script>
 
 <div class="hero flex-1 py-12 px-4">
@@ -33,7 +33,7 @@
 
       <!-- Primary Call to Action -->
       <div class="pt-2">
-        <a href="/calculator" class="btn btn-primary btn-lg w-full shadow-lg group">
+        <a href={resolve('/calculator')} class="btn btn-primary btn-lg w-full shadow-lg group">
           Launch Calculator
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />

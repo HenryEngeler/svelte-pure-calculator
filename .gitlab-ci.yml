@@ -1,0 +1,31 @@
+# GitLab CI configuration
+default:
+  image: node:22-alpine@sha256:b6f26b36c8ff49624cfdac716b8ea1138d606df02586a77d364bb5536a634f85
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - .npm/
+
+stages:
+  - validate
+  - build
+
+typecheck-and-build:
+  stage: validate
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+  script:
+    - npm run check
+    - npm run build
+
+docker-image:
+  stage: build
+  image: docker:27-cli
+  services:
+    - name: docker:27-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker build --pull --tag "$CI_PROJECT_PATH:$CI_COMMIT_SHA" .
