@@ -1,2 +1,21 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "frappe";
+  default: true;
+  --color-base-100: #303446;
+  --color-base-200: #292c3c;
+  --color-base-300: #232634;
+  --color-base-content: #c6d0f5;
+  --color-primary: #8caaee;
+  --color-primary-content: #303446;
+  --color-secondary: #ca9ee6;
+  --color-accent: #81c8be;
+  --color-neutral: #414559;
+  --color-neutral-content: #c6d0f5;
+  --color-info: #99d1db;
+  --color-success: #a6d189;
+  --color-warning: #e5c890;
+  --color-error: #e78284;
+}
