@@ -1,42 +1,25 @@
-# sv
+# svelte-pure-calculator
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A lightweight, decoupled web calculator built with SvelteKit, TypeScript, Tailwind CSS v4, and DaisyUI 5.
 
-## Creating a project
+The core goal of this project is to demonstrate a **strictly pure functional programming paradigm** for UI state management. Business logic is completely isolated from UI components, following an immutable state machine model:
 
-If you're seeing this, you've probably already done this step. Congrats!
+$$\text{State} + \text{Action} \rightarrow \text{New State}$$
 
-```sh
-# create a new project
-npx sv create my-app
-```
+---
 
-To recreate this project with the same configuration:
+## Architecture & Philosophy
 
-```sh
-# recreate this project
-npx sv@0.17.0 create --template minimal --types ts --install npm my-calculator
-```
+- **Decoupled Business Logic**: Core calculator rules live in `src/lib/calculator/` and have zero dependencies on Svelte or DOM elements.
+- **Pure Functions**: State transitions (`inputDigit`, `setOperation`, `evaluate`, `clearAll`) are side-effect-free pure functions that accept the current `CalculatorState` and return a new state object without mutating existing data.
+- **Strict UI Separation**: `src/routes/` handles presentation and layout exclusively. The UI triggers actions and renders state.
+- **Type Safety**: Fully typed state domain and transition payloads built with TypeScript.
 
-## Developing
+---
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Tech Stack
 
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- **Framework**: [SvelteKit](https://kit.svelte.dev/) (Svelte 5)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **UI Components**: [DaisyUI 5](https://daisyui.com/)
