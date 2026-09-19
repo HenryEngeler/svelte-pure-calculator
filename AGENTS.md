@@ -31,7 +31,7 @@ docker build --pull -t svelte-pure-calculator .
 
 - `src/routes/`: SvelteKit route pages and layouts.
 - `src/lib/components/`: reusable presentation components.
-- `src/lib/`: shared modules and future domain logic.
+- `src/lib/calculator/`: framework-independent calculator types, reducer, arithmetic, formatting, and the Svelte reactive adapter.
 - `src/app.css`: Tailwind and DaisyUI configuration/theme.
 - `svelte.config.js`: SvelteKit adapter and compiler configuration.
 - `vite.config.ts`: Vite plugins only; keep the SvelteKit adapter in `svelte.config.js`.
@@ -44,10 +44,12 @@ Use lowercase kebab-case for new utility/module filenames. Use descriptive lower
 ## 4. Architecture & Implementation Rules
 
 - Use Svelte 5 `$state`, `$derived`, `$effect`, and `$props` where reactive state is needed; do not introduce legacy Svelte stores without a clear reason.
-- Keep business/domain logic framework-independent in TypeScript modules under `src/lib/`; do not import Svelte, DOM APIs, or `$app/*` into pure domain logic.
+- Keep business/domain logic framework-independent in TypeScript modules under `src/lib/calculator/`; do not import Svelte, DOM APIs, or `$app/*` into `engine.ts`, `types.ts`, or `formatters.ts`.
+- Keep `calculator.svelte.ts` as the only reactive adapter around the pure reducer; route components should dispatch calculator actions through its public methods.
 - Keep route components focused on presentation and user interaction. Extract reusable UI into `src/lib/components/`.
-- Use immutable state transitions for calculator/domain logic: return new state rather than mutating existing state.
+- Use immutable state transitions for calculator/domain logic: `calculatorReducer(state, action)` must return new state or the original state without mutating its input.
 - Use explicit TypeScript types and discriminated unions for actions/results; avoid `any`, unsafe casts, and untyped errors.
+- Keep the calculator’s single main display behavior: render the active expression and current value in one display, not in separate expression/output panels.
 - Use SvelteKit `$app/paths` `resolve()` for internal links instead of hard-coded absolute route strings.
 - Use DaisyUI component classes and the existing theme in `src/app.css`; do not add ad hoc component-library or inline-style systems.
 - Keep API or environment access out of presentation components. Use SvelteKit load/server modules or a dedicated service when such access is introduced.
