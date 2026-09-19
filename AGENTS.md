@@ -7,7 +7,7 @@
 - **Language:** TypeScript in strict mode with `checkJs` enabled.
 - **Styling:** Tailwind CSS 4 through `@tailwindcss/vite` plus DaisyUI 5.
 - **Build:** Vite 8.
-- **Deployment:** Multi-stage, pinned `node:22-alpine` Docker image; runtime runs as user `node` on port `3000`.
+- **Deployment:** Vercel uses `@sveltejs/adapter-vercel`; Docker uses `@sveltejs/adapter-node` with a multi-stage, pinned `node:22-alpine` image running as user `node` on port `3000`.
 - **Package manager:** npm; `package-lock.json` is authoritative.
 
 ## 2. Execution & Quality Gates
@@ -27,7 +27,7 @@ docker build --pull -t svelte-pure-calculator .
 - `npm run check` is the type/component validation gate and must report zero diagnostics.
 - The repository currently has no lint, formatter, or end-to-end-test scripts. Do not claim those checks were run.
 - Unit and component tests live under `test/` and run with `npm test`.
-- CI validates `npm run check`, `npm test`, `npm run build`, and the Docker image.
+- CI validates `npm run check`, `npm test`, `npm run build`, and a Docker image smoke test.
 
 ## 3. Repository Structure
 
@@ -35,7 +35,7 @@ docker build --pull -t svelte-pure-calculator .
 - `src/lib/components/`: reusable presentation components.
 - `src/lib/calculator/`: framework-independent calculator types, reducer, arithmetic, formatting, and the Svelte reactive adapter.
 - `src/app.css`: Tailwind and DaisyUI configuration/theme.
-- `svelte.config.js`: SvelteKit adapter and compiler configuration.
+- `svelte.config.js`: SvelteKit adapter and compiler configuration; select the Vercel adapter only when `VERCEL` is set.
 - `vite.config.ts`: Vite plugins only; keep the SvelteKit adapter in `svelte.config.js`.
 - `Dockerfile`: production image definition; keep builder and runtime stages separate.
 - `.dockerignore`: excludes dependencies, generated output, VCS data, and environment files.
@@ -62,6 +62,7 @@ Use lowercase kebab-case for new utility/module filenames. Use descriptive lower
 - Preserve `npm ci` compatibility with the lockfile; update `package-lock.json` whenever `package.json` changes.
 - Do not weaken the `prepare` script with silent fallbacks.
 - Keep Docker base image digests synchronized between builder and runner stages unless there is a documented reason to change them.
+- Preserve the conditional Vercel/Node adapter split: Vercel needs `adapter-vercel`, while Docker needs `adapter-node`.
 - Keep the runtime image non-root and copy runtime files with appropriate ownership.
 - Do not copy `.env` or secret files into images or commits. `.env.example` may contain names and safe defaults only.
 - Keep the application listening on `PORT`; Docker exposes port `3000`.

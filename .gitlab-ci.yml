@@ -1,32 +1,59 @@
 default:
   image: node:22-alpine@sha256:b6f26b36c8ff49624cfdac716b8ea1138d606df02586a77d364bb5536a634f85
   cache:
-    key: ${CI_COMMIT_REF_SLUG}
+    key:
+      files:
+        - package-lock.json
     paths:
       - .npm/
+  before_script:
+    - npm ci --cache .npm --prefer-offline
 
 stages:
   - validate
+  - test
   - build
+  - verify
 
-typecheck-and-build:
+check:
   stage: validate
-  before_script:
-    - npm ci --cache .npm --prefer-offline
   script:
     - npm run check
+
+unit-tests:
+  stage: test
+  script:
     - npm test
+
+application-build:
+  stage: build
+  script:
     - npm run build
 
-docker-image:
-  stage: build
-  cache: {}
-  image: docker:27-cli
+container-smoke-test:
+  stage: verify
+  image: docker:27.5.1-cli
   services:
-    - name: docker:27-dind
+    - name: docker:27.5.1-dind
       command: ["--tls=false"]
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
+    IMAGE_TAG: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+    CONTAINER_NAME: "svelte-pure-calculator-smoke-test"
+  before_script: []
   script:
-    - docker build --pull --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+    - docker build --pull --tag "$IMAGE_TAG" .
+    - docker run --detach --name "$CONTAINER_NAME" --publish 3000:3000 "$IMAGE_TAG"
+    - |
+      for attempt in $(seq 1 30); do
+        if docker exec "$CONTAINER_NAME" node -e "fetch('http://127.0.0.1:3000').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"; then
+          exit 0
+        fi
+        sleep 1
+      done
+      docker logs "$CONTAINER_NAME"
+      exit 1
+  after_script:
+    - docker logs "$CONTAINER_NAME" || true
+    - docker rm --force "$CONTAINER_NAME" || true
