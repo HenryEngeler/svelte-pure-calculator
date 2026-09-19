@@ -15,6 +15,7 @@ typecheck-and-build:
     - npm ci --cache .npm --prefer-offline
   script:
     - npm run check
+    - npm test
     - npm run build
 
 docker-image:

@@ -17,6 +17,7 @@ Run the smallest relevant checks, and run all applicable checks before reporting
 ```text
 npm ci
 npm run check
+npm test
 npm run build
 docker build --pull -t svelte-pure-calculator .
 ```
@@ -24,8 +25,9 @@ docker build --pull -t svelte-pure-calculator .
 - Use `npm run dev` for local development.
 - Use `npm run preview` only after `npm run build`.
 - `npm run check` is the type/component validation gate and must report zero diagnostics.
-- The repository currently has no lint, formatter, unit-test, or end-to-end-test scripts. Do not claim those checks were run.
-- CI validates `npm run check`, `npm run build`, and the Docker image.
+- The repository currently has no lint, formatter, or end-to-end-test scripts. Do not claim those checks were run.
+- Unit and component tests live under `test/` and run with `npm test`.
+- CI validates `npm run check`, `npm test`, `npm run build`, and the Docker image.
 
 ## 3. Repository Structure
 
