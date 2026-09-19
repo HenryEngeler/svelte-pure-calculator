@@ -1,11 +1,11 @@
 // src/lib/calculator/calculator.svelte.ts
 import {
-  calculatorReducer,
-  INITIAL_STATE,
-  formatDisplay,
-  type Action,
-  type Operation,
-  type CalculatorState
+	calculatorReducer,
+	INITIAL_STATE,
+	formatDisplay,
+	type Action,
+	type Operation,
+	type CalculatorState
 } from './index';
 
 export class Calculator {
@@ -14,7 +14,10 @@ export class Calculator {
 
   // Reactive getters
   get state(): CalculatorState {
-    return this.#state;
+    return {
+      ...this.#state,
+      history: [...this.#state.history]
+    };
   }
 
   get formattedDisplay(): string {
@@ -30,7 +33,7 @@ export class Calculator {
   }
 
   get history(): string[] {
-    return this.#state.history;
+    return [...this.#state.history];
   }
 
   // Central dispatch method

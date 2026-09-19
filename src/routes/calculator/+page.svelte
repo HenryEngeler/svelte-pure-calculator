@@ -1,17 +1,35 @@
 <script lang="ts">
   import { Calculator } from '$lib/calculator';
-  import type { Operation } from '$lib/calculator';
+  import { formatOperation, type Operation } from '$lib/calculator';
 
   const calculator = new Calculator();
+  const keyboardOperations: Record<string, Operation> = {
+    '+': '+',
+    '-': '-',
+    '*': '*',
+    '/': '/'
+  };
 
   function chooseOperation(operation: Operation): void {
     calculator.chooseOperation(operation);
   }
 
-  function displayOperation(operation: Operation | null): string {
-    if (operation === '*') return '×';
-    if (operation === '/') return '÷';
-    return operation ?? '';
+  function handleKeydown(event: KeyboardEvent): void {
+    if (/^\d$/.test(event.key) || event.key === '.') {
+      calculator.addDigit(event.key);
+    } else if (event.key in keyboardOperations) {
+      chooseOperation(keyboardOperations[event.key]);
+    } else if (event.key === 'Enter' || event.key === '=') {
+      calculator.evaluate();
+    } else if (event.key === 'Escape') {
+      calculator.clear();
+    } else if (event.key === 'Backspace') {
+      calculator.deleteDigit();
+    } else {
+      return;
+    }
+
+    event.preventDefault();
   }
 
   function displayValue(): string {
@@ -19,10 +37,12 @@
       return calculator.formattedDisplay;
     }
 
-    const expression = `${calculator.previousOperand} ${displayOperation(calculator.operation)}`;
+    const expression = `${calculator.previousOperand} ${formatOperation(calculator.operation)}`;
     return calculator.state.overwrite ? expression : `${expression} ${calculator.formattedDisplay}`;
   }
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <div class="flex-1 flex items-center justify-center p-4">
   <div class="card bg-base-200 w-80 shadow-2xl border border-base-300">
@@ -40,8 +60,9 @@
 
       <!-- Keypad Grid -->
       <div class="grid grid-cols-4 gap-2">
-        <!-- Row 0: Clear & Division -->
-        <button class="btn btn-error col-span-3 text-lg font-bold" type="button" onclick={() => calculator.clear()}>AC</button>
+        <!-- Row 0: Clear, delete & division -->
+        <button class="btn btn-error col-span-2 text-lg font-bold" type="button" onclick={() => calculator.clear()}>AC</button>
+        <button class="btn btn-warning text-lg font-bold" type="button" aria-label="Delete" onclick={() => calculator.deleteDigit()}>DEL</button>
         <button class="btn btn-accent text-lg font-bold" type="button" onclick={() => chooseOperation('/')}>÷</button>
 
         <!-- Row 1 -->

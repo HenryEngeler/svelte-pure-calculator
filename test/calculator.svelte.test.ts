@@ -10,6 +10,7 @@ describe('calculator page', () => {
 
 		expect(screen.getByRole('status', { name: 'Calculator display' }).textContent).toContain('0');
 		expect(screen.getByRole('button', { name: 'AC' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
 		expect(screen.getByRole('button', { name: '=' })).toBeTruthy();
 	});
 
@@ -52,5 +53,15 @@ describe('calculator page', () => {
 		await fireEvent.click(screen.getByRole('button', { name: '=' }));
 
 		expect(screen.getByRole('status', { name: 'Calculator display' }).textContent).toContain('Error');
+	});
+
+	it('supports delete and keyboard input', async () => {
+		render(CalculatorPage);
+
+		await fireEvent.keyDown(window, { key: '1' });
+		await fireEvent.keyDown(window, { key: '2' });
+		await fireEvent.keyDown(window, { key: 'Backspace' });
+
+		expect(screen.getByRole('status', { name: 'Calculator display' }).textContent).toContain('1');
 	});
 });

@@ -9,19 +9,19 @@ describe('evaluate', () => {
 		['*', '6', '5', '30'],
 		['/', '8', '2', '4']
 	] as const)('evaluates %s correctly', (operation, previous, current, expected) => {
-		expect(evaluate(previous, current, operation)).toBe(expected);
+		expect(evaluate(previous, current, operation)).toEqual({ kind: 'success', value: expected });
 	});
 
 	it('removes floating-point precision artifacts', () => {
-		expect(evaluate('0.1', '0.2', '+')).toBe('0.3');
+		expect(evaluate('0.1', '0.2', '+')).toEqual({ kind: 'success', value: '0.3' });
 	});
 
 	it('returns an error for division by zero', () => {
-		expect(evaluate('10', '0', '/')).toBe('Error');
+		expect(evaluate('10', '0', '/')).toEqual({ kind: 'error', reason: 'division-by-zero' });
 	});
 
-	it('returns an empty result for invalid operands', () => {
-		expect(evaluate('invalid', '2', '+')).toBe('');
+	it('returns a typed error for invalid operands', () => {
+		expect(evaluate('12abc', '2', '+')).toEqual({ kind: 'error', reason: 'invalid-operand' });
 	});
 });
 
@@ -86,7 +86,33 @@ describe('calculatorReducer', () => {
 		state = calculatorReducer(state, { type: 'EVALUATE' });
 
 		expect(state.display).toBe('20');
-		expect(state.history).toEqual(['5 * 4 = 20']);
+		expect(state.history).toEqual(['5 * 4 = 20', '2 + 3 = 5']);
+	});
+
+	it('shows an error when a chained operation divides by zero', () => {
+		let state = INITIAL_STATE;
+		state = calculatorReducer(state, { type: 'ADD_DIGIT', payload: '8' });
+		state = calculatorReducer(state, { type: 'CHOOSE_OPERATION', payload: '/' });
+		state = calculatorReducer(state, { type: 'ADD_DIGIT', payload: '0' });
+		state = calculatorReducer(state, { type: 'CHOOSE_OPERATION', payload: '+' });
+
+		expect(state.display).toBe('Error');
+		expect(state.operation).toBeNull();
+	});
+
+	it('safely ignores an incomplete operation state', () => {
+		const state: CalculatorState = {
+			...INITIAL_STATE,
+			display: '2',
+			previousOperand: '1',
+			operation: null
+		};
+
+		expect(calculatorReducer(state, { type: 'CHOOSE_OPERATION', payload: '+' })).toBe(state);
+	});
+
+	it('does not expose mutable initial history', () => {
+		expect(Object.isFrozen(INITIAL_STATE.history)).toBe(true);
 	});
 
 	it('preserves history when clearing the current calculation', () => {

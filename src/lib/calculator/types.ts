@@ -1,11 +1,15 @@
 export type Operation = '+' | '-' | '*' | '/';
 
+export type EvaluationResult =
+  | { kind: 'success'; value: string }
+  | { kind: 'error'; reason: 'invalid-operand' | 'division-by-zero' };
+
 export type CalculatorState = {
   display: string;
   previousOperand: string | null;
   operation: Operation | null;
   overwrite: boolean;
-  history: string[];
+  history: readonly string[];
 };
 
 export type Action =

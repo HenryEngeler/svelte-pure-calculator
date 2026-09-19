@@ -24,4 +24,17 @@ describe('Calculator adapter', () => {
 
 		expect(calculator.formattedDisplay).toBe('1,234');
 	});
+
+	it('returns defensive state and history snapshots', () => {
+		const calculator = new Calculator();
+		calculator.addDigit('7');
+
+		const state = calculator.state;
+		const history = calculator.history;
+		state.display = 'mutated';
+		history.push('mutated');
+
+		expect(calculator.state.display).toBe('7');
+		expect(calculator.history).toEqual([]);
+	});
 });

@@ -6,35 +6,50 @@ default:
         - package-lock.json
     paths:
       - .npm/
-  before_script:
-    - npm ci --cache .npm --prefer-offline
 
 stages:
+  - install
   - validate
   - test
   - build
   - verify
 
+install-dependencies:
+  stage: install
+  script:
+    - npm ci --cache .npm --prefer-offline
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - node_modules/
+      - .svelte-kit/
+
 check:
   stage: validate
+  needs: [install-dependencies]
+  before_script: []
   script:
     - npm run check
 
 unit-tests:
   stage: test
+  needs: [install-dependencies]
+  before_script: []
   script:
     - npm test
 
 application-build:
   stage: build
+  needs: [install-dependencies]
+  before_script: []
   script:
     - npm run build
 
 container-smoke-test:
   stage: verify
-  image: docker:27.5.1-cli
+  image: docker:27.5.1-cli@sha256:f56779b4e86550493153cc8642c9c8e40b5d934e43cb5b4ea463aea5245c5c01
   services:
-    - name: docker:27.5.1-dind
+    - name: docker:27.5.1-dind@sha256:f649ef046008ca7f926a2571c32b0ac22e5c59eb61b959617f9acc2a4c638cf5
       command: ["--tls=false"]
   variables:
     DOCKER_HOST: tcp://docker:2375
@@ -47,7 +62,8 @@ container-smoke-test:
     - docker run --detach --name "$CONTAINER_NAME" --publish 3000:3000 "$IMAGE_TAG"
     - |
       for attempt in $(seq 1 30); do
-        if docker exec "$CONTAINER_NAME" node -e "fetch('http://127.0.0.1:3000').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"; then
+        if docker exec "$CONTAINER_NAME" node -e "fetch('http://127.0.0.1:3000').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))" &&
+           docker exec "$CONTAINER_NAME" node -e "fetch('http://127.0.0.1:3000/calculator').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"; then
           exit 0
         fi
         sleep 1

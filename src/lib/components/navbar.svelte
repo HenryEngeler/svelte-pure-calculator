@@ -10,6 +10,6 @@
   </div>
   <div class="flex-none gap-2">
     <a href={resolve('/calculator')} class="btn btn-ghost btn-sm">Calculator</a>
-    <span class="badge badge-neutral font-mono text-xs">v1.0.0</span>
+    <span class="badge badge-neutral font-mono text-xs">v0.0.1</span>
   </div>
 </header>

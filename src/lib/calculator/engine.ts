@@ -1,22 +1,25 @@
 // src/lib/calculator/engine.ts
-import type { Action, CalculatorState, Operation } from './types';
+import type { Action, CalculatorState, EvaluationResult, Operation } from './types';
 
-export const INITIAL_STATE: CalculatorState = {
+export const INITIAL_STATE: Readonly<CalculatorState> = {
   display: '0',
   previousOperand: null,
   operation: null,
   overwrite: false,
-  history: []
+  history: Object.freeze([])
 };
 
 /**
  * Pure function to execute single arithmetic operations with floating-point precision handling.
  */
-export function evaluate(prev: string,current: string,operation: Operation): string {
-  const prevNum = parseFloat(prev);
-  const currentNum = parseFloat(current);
+export function evaluate(prev: string, current: string, operation: Operation): EvaluationResult {
+  const operandPattern = /^-?(?:\d+\.?\d*|\.\d+)$/;
+  if (!operandPattern.test(prev) || !operandPattern.test(current)) {
+    return { kind: 'error', reason: 'invalid-operand' };
+  }
 
-  if (isNaN(prevNum) || isNaN(currentNum)) return '';
+  const prevNum = Number(prev);
+  const currentNum = Number(current);
 
   let computation = 0;
   switch (operation) {
@@ -30,13 +33,15 @@ export function evaluate(prev: string,current: string,operation: Operation): str
       computation = prevNum * currentNum;
       break;
     case '/':
-      if (currentNum === 0) return 'Error';
+      if (currentNum === 0) {
+        return { kind: 'error', reason: 'division-by-zero' };
+      }
       computation = prevNum / currentNum;
       break;
   }
 
   // Strips IEEE 754 floating-point rounding artifacts (e.g., 0.1 + 0.2 -> 0.3)
-  return Number(computation.toPrecision(12)).toString();
+  return { kind: 'success', value: Number(computation.toPrecision(12)).toString() };
 }
 
 /**
@@ -92,18 +97,24 @@ export function calculatorReducer(state: CalculatorState,action: Action): Calcul
         };
       }
 
-      const result = evaluate(
-        state.previousOperand,
-        state.display,
-        state.operation!
-      );
+      if (state.operation === null) return state;
+
+      const result = evaluate(state.previousOperand, state.display, state.operation);
+      if (result.kind === 'error') {
+        return {
+          ...INITIAL_STATE,
+          display: 'Error',
+          history: state.history
+        };
+      }
 
       return {
         ...state,
-        previousOperand: result === 'Error' ? null : result,
+        previousOperand: result.value,
         operation: action.payload,
-        display: result,
-        overwrite: true
+        display: result.value,
+        overwrite: true,
+        history: [`${state.previousOperand} ${state.operation} ${state.display} = ${result.value}`, ...state.history]
       };
     }
 
@@ -116,13 +127,9 @@ export function calculatorReducer(state: CalculatorState,action: Action): Calcul
         return state;
       }
 
-      const result = evaluate(
-        state.previousOperand,
-        state.display,
-        state.operation
-      );
+      const result = evaluate(state.previousOperand, state.display, state.operation);
 
-      if (result === 'Error') {
+      if (result.kind === 'error') {
         return {
           ...INITIAL_STATE,
           display: 'Error',
@@ -130,14 +137,14 @@ export function calculatorReducer(state: CalculatorState,action: Action): Calcul
         };
       }
 
-      const historyEntry = `${state.previousOperand} ${state.operation} ${state.display} = ${result}`;
+      const historyEntry = `${state.previousOperand} ${state.operation} ${state.display} = ${result.value}`;
 
       return {
         ...state,
         overwrite: true,
         previousOperand: null,
         operation: null,
-        display: result,
+        display: result.value,
         history: [historyEntry, ...state.history]
       };
     }

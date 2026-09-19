@@ -1,8 +1,15 @@
 // src/lib/calculator/formatters.ts
+import type { Operation } from './types';
 
 const INTEGER_FORMATTER = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0
 });
+
+export function formatOperation(operation: Operation | null): string {
+  if (operation === '*') return '×';
+  if (operation === '/') return '÷';
+  return operation ?? '';
+}
 
 /**
  * Formats a display string with localized thousands separators,
